@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SavasCorp × ToFL</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Orbitron:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-pQfmw6r1p3rYgD0d4mZlQkq6k0Zk2q2Qgq6z9f1z0y5G1cE2lQjKz1bW5b6c1q2K6Zl1f3Q2Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- AOS (Animate on Scroll) -->
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      scroll-behavior: smooth;
+      background: #000 !important;
+      color: #fff !important;
+    }
+    .logo-text {
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 2px;
+    }
+    .orbitron {
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 1px;
+    }
+    /* Hero */
+    .hero {
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #bg-video {
+      position: absolute;
+      top: 0; left: 0;
+      min-width: 100%; min-height: 100%;
+      object-fit: cover;
+      z-index: -2;
+      max-width: 100%;
+      height: auto;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: -1;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 5;
+    }
+    /* Hover card */
+    .hover-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .hover-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    }
+
+    /* Loader */
+    #loader {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      z-index: 9999;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 1.5s ease, visibility 1.5s ease;
+    }
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    #loader .loader-content {
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2rem;
+      text-align: center;
+      z-index: 2;
+      animation: fadeIn 2s ease-in-out infinite alternate;
+    }
+    #loader .stars {
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      background: transparent url("https://www.transparenttextures.com/patterns/stardust.png") repeat;
+      animation: moveStars 20s linear infinite;
+      z-index: 1;
+    }
+    @keyframes moveStars {
+      from { transform: translate(0,0); }
+      to { transform: translate(-500px, -500px); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0.4; }
+      to { opacity: 1; }
+    }
+    /* Accent colors refinement */
+    .text-primary,
+    .text-info,
+    .text-success,
+    .text-warning,
+    .text-danger {
+      color: #fff !important;
+    }
+    .btn,
+    .btn-info,
+    .btn-outline-light {
+      color: #fff !important;
+      border-color: #00d4ff !important;
+      background: transparent !important;
+      box-shadow: 0 0 8px #00d4ff22;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn:hover,
+    .btn-info:hover,
+    .btn-outline-light:hover {
+      background: #00d4ff !important;
+      color: #000 !important;
+      border-color: #00d4ff !important;
+      box-shadow: 0 0 16px #00d4ff99;
+    }
+
+    /* Navbar transparent + blur (SpaceX-like) */
+    .navbar-custom {
+      background: rgba(0,0,0,0.35) !important;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+    .navbar-custom .navbar-brand {
+      color: #ffffff !important;
+      text-shadow: 0 0 6px rgba(0,0,0,0.5);
+    }
+    .navbar-custom .nav-link {
+      color: rgba(255,255,255,0.85) !important;
+      transition: color .15s ease;
+    }
+    .navbar-custom .nav-link:hover {
+      color: #00d4ff !important;
+    }
+    .navbar-toggler-icon {
+      filter: invert(1);
+    }
+
+    /* Sharper / rectangular buttons */
+    .btn, .btn-outline-light, .btn-info {
+      border-radius: 6px !important;
+      padding: .55rem 1rem !important;
+      font-weight: 600 !important;
+      letter-spacing: .3px;
+    }
+
+    /* Hero headline subtle fade-in */
+    .hero .display-3 {
+      opacity: 0;
+      transform: translateY(8px);
+      animation: heroFadeIn 0.85s ease-out .5s forwards;
+    }
+    @keyframes heroFadeIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Counter glow when finished */
+    .counter.glow {
+      text-shadow: 0 0 12px rgba(0,212,255,0.55);
+      transition: text-shadow .35s ease;
+    }
+
+
+    /* Loader stars subtle transform smoothing */
+    #loader .stars { pointer-events: none; transition: transform 0.12s linear; opacity: .95; }
+    /* Timeline */
+    .timeline li {
+      border-left: 3px solid #0dcaf0;
+      padding-left: 1rem;
+      position: relative;
+    }
+    .timeline li::before {
+      content: '';
+      position: absolute;
+      left: -9px;
+      top: 5px;
+      width: 15px;
+      height: 15px;
+      background: #0dcaf0;
+      border-radius: 50%;
+    }
+    /* Scroll Progress Bar with rounded ends */
+    #progressBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 5px;
+      background: #00d4ff;
+      width: 0%;
+      z-index: 2000;
+      border-radius: 3px; /* makes ends rounded */
+    }
+
+    /* FAQ accordion style */
+    .accordion-button {
+      background-color: #111 !important;
+      color: #00d4ff !important;
+      font-weight: 600;
+      border: none;
+      box-shadow: none;
+    }
+    .accordion-button:focus {
+      box-shadow: none;
+    }
+    .accordion-button:not(.collapsed) {
+      background-color: #222 !important;
+      color: #00d4ff !important;
+    }
+    .accordion-body {
+      background-color: #000;
+      color: #fff;
+    }
+
+    /* Advanced Hero and parallax */
+    .hero {
+      perspective: 1000px;
+    }
+    .hero .hero-content {
+      transition: transform 0.15s ease-out;
+    }
+    /* body {
+      cursor: crosshair;
+    } */
+
+    /* Hover card 3D rotation */
+    .hover-card {
+      transform-style: preserve-3d;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+    .hover-card:hover {
+      transform: rotateY(5deg) rotateX(3deg) translateZ(8px);
+    }
+
+    /* Stats counter glow pulse */
+    .counter.glow {
+      animation: glowPulse 1.2s infinite alternate;
+    }
+    @keyframes glowPulse {
+      from { text-shadow: 0 0 12px rgba(0,212,255,0.55); }
+      to { text-shadow: 0 0 25px rgba(0,212,255,0.85); }
+    }
+
+    /* Choose preview effect */
+    #company-toggle label:hover {
+      box-shadow: 0 0 15px #00d4ff66;
+      cursor: pointer;
+    }
+    #company-toggle label {
+      margin-right: 1rem; /* Adds spacing between SavasCorp and ToFL */
+    }
+
+    /* Scroll to top button */
+    #scrollTopBtn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #00d4ff;
+      color: #000;
+      border: none;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.85;
+      z-index: 3000;
+      transition: opacity 0.2s, transform 0.2s;
+      animation: pulse 2s infinite;
+    }
+    #scrollTopBtn:hover {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+    /* Particle canvas */
+    #particle-canvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+    /* Responsive hero and header scaling for small screens */
+    @media (max-width: 768px) {
+      .hero .display-3 {
+        font-size: 2rem !important;
+      }
+      .btn, .btn-info, .btn-outline-light {
+        font-size: 0.9rem;
+        padding: 0.4rem 0.8rem !important;
+      }
+      #company-toggle label {
+        font-size: 0.9rem;
+        margin-right: 0.5rem;
+      }
+      #scrollTopBtn {
+        width: 40px;
+        height: 40px;
+        font-size: 1.1rem;
+      }
+    }
+    .accordion-collapse {
+      transition: height 0.35s ease, opacity 0.35s ease;
+    }
+
+    /* FAQ accordion remove indicator */
+    .accordion-button::after {
+      content: none;
+    }
+
+    /* Footer subtle star animation */
+    footer {
+      position: relative;
+      overflow: hidden;
+    }
+    footer::after {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      background: transparent url("https://www.transparenttextures.com/patterns/stardust.png") repeat;
+      animation: footerStars 60s linear infinite;
+      opacity: 0.08;
+    }
+    @keyframes footerStars {
+      from { transform: translate(0,0); }
+      to { transform: translate(-100px, -100px); }
+    }
+  </style>
+</head>
+<body class="bg-dark text-light">
+  <div id="progressBar"></div>
+  <button id="scrollTopBtn" title="Go to top"><i class="fa-solid fa-rocket"></i></button>
+
+  <!-- Loader -->
+  <div id="loader">
+    <div class="stars"></div>
+    <div class="loader-content">
+      <h1>SavasCorp × ToFL</h1>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-custom fixed-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold logo-text" href="#">SavasCorp × ToFL</a>
+      <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+        <ul class="navbar-nav">
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#collab">Collaboration</a></li>
+          <li class="nav-item"><a class="nav-link" href="#choose">Select</a></li>
+          <li class="nav-item">
+            <a class="nav-link" href="https://github.com/Cinar-ai" target="_blank">GitHub</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero d-flex align-items-center justify-content-center text-center text-white" id="home">
+    <video autoplay muted loop id="bg-video" poster="https://via.placeholder.com/1920x1080?text=Video+Unavailable">
+      <source src="https://www.spacex.com/static/images/backgrounds-2022/crew5_postlaunch.jpg" type="video/mp4">
+    </video>
+    <canvas id="particle-canvas"></canvas>
+    <div class="overlay"></div>
+    <div class="container hero-content" data-aos="fade-up">
+      <h1 class="display-3 fw-bold mb-3 orbitron">SavasCorp × ToFL</h1>
+      <p class="lead"><span id="typewriter"></span></p>
+      <a href="#choose" class="btn btn-outline-light btn-lg mt-4">Explore</a>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section class="py-5" id="about">
+    <div class="container text-center" data-aos="fade-up">
+      <h2 class="fw-bold mb-4">About</h2>
+      <p class="text-light">
+        SavasCorp, founded by Çınar Savaş, began as a cryptocurrency experiment. Today, its vision extends to space, artificial intelligence, and sustainable energy — creating technologies for a multiplanetary future.
+      </p>
+    </div>
+  </section>
+
+  <!-- Collaboration Section -->
+  <section class="bg-black py-5" id="collab">
+    <div class="container text-center">
+      <h2 class="fw-bold text-light mb-4" data-aos="zoom-in">Joint Mission</h2>
+      <div class="row g-4">
+        <div class="col-md-6" data-aos="fade-right">
+          <div class="p-4 border rounded shadow-sm h-100 bg-dark hover-card">
+            <h3 class="text-primary">SavasCorp</h3>
+            <p>Advancing frontiers in space, defense, and AI technologies.</p>
+          </div>
+        </div>
+        <div class="col-md-6" data-aos="fade-left">
+          <div class="p-4 border rounded shadow-sm h-100 bg-dark hover-card">
+            <h3 class="text-danger">ToFL</h3>
+            <p>Driving progress in energy, AI, and next-generation transport.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Choose Section -->
+  <section class="py-5" id="choose">
+    <div class="container text-center" data-aos="fade-up">
+      <h2 class="fw-bold mb-4">Select Your Company</h2>
+      <p class="mb-4">From which company’s perspective do you want to view the collaboration?</p>
+      <div class="d-flex justify-content-center align-items-center">
+        <div class="btn-group" role="group" aria-label="Company select" id="company-toggle">
+          <input type="radio" class="btn-check" name="company" id="scBtn" autocomplete="off" value="SavasCorp">
+          <label class="btn btn-outline-light" for="scBtn">SavasCorp</label>
+
+          <input type="radio" class="btn-check" name="company" id="toflBtn" autocomplete="off" value="ToFL">
+          <label class="btn btn-outline-light" for="toflBtn">ToFL</label>
+        </div>
+        <button class="btn btn-outline-light ms-3" id="confirm-btn">Confirm</button>
+      </div>
+      <div id="result" class="mt-4 text-info fw-bold"></div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="bg-dark py-5">
+    <div class="container text-center" data-aos="fade-up">
+      <h2 class="fw-bold mb-4">Key Statistics</h2>
+      <div class="row g-4">
+        <div class="col-md-3">
+          <h3 class="text-info"><i class="fa-solid fa-rocket me-2" aria-hidden="true"></i><span class="counter" data-target="2020">0</span></h3>
+          <p>Founded</p>
+        </div>
+        <div class="col-md-3">
+          <h3 class="text-success"><i class="fa-solid fa-dollar-sign me-2" aria-hidden="true"></i><span class="counter" data-target="0">0</span></h3><span class="text-success">M$</span>
+          <p>Market Cap</p>
+        </div>
+        <div class="col-md-3">
+          <h3 class="text-warning"><i class="fa-solid fa-cogs me-2" aria-hidden="true"></i><span class="counter" data-target="3">0</span></h3>
+          <p>Active Projects</p>
+        </div>
+        <div class="col-md-3">
+          <h3 class="text-danger"><i class="fa-solid fa-handshake-angle me-2" aria-hidden="true"></i><span class="counter" data-target="3">0</span></h3>
+          <p>Partners</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roadmap Section -->
+  <section class="py-5 bg-black">
+    <div class="container" data-aos="fade-up">
+      <h2 class="fw-bold text-center mb-4">Master Plan</h2>
+      <ul class="timeline list-unstyled">
+        <li class="mb-4">
+          <div class="p-3 bg-dark rounded shadow-sm mb-3" data-bs-toggle="tooltip" title="Genesis: Crypto launch">
+            <h5 class="text-primary"><i class="fa-solid fa-rocket me-2"></i>2020 - Start</h5>
+            <p>Foundation and first crypto project.</p>
+          </div>
+        </li>
+        <li class="mb-4">
+          <div class="p-3 bg-dark rounded shadow-sm mb-3" data-bs-toggle="tooltip" title="Expansion: Space & AI">
+            <h5 class="text-success"><i class="fa-solid fa-satellite-dish me-2"></i>2023 - Expansion</h5>
+            <p>Expansion into space and AI.</p>
+          </div>
+        </li>
+        <li class="mb-4">
+          <div class="p-3 bg-dark rounded shadow-sm mb-3" data-bs-toggle="tooltip" title="Collaboration: ToFL partnership">
+            <h5 class="text-warning"><i class="fa-solid fa-handshake me-2"></i>2024 - Collaboration</h5>
+            <p>Partnership with ToFL.</p>
+          </div>
+        </li>
+        <li>
+          <div class="p-3 bg-dark rounded shadow-sm mb-3" data-bs-toggle="tooltip" title="Vision: Multiplanetary future">
+            <h5 class="text-danger"><i class="fa-solid fa-earth-americas me-2"></i>2025+ - Future Vision</h5>
+            <p>Sustainable, multiplanetary vision.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="py-5 bg-dark" id="faq">
+    <div class="container" data-aos="fade-up">
+      <h2 class="fw-bold text-center mb-4">FAQ</h2>
+      <div class="accordion" id="faqAccordion">
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="q1">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#a1">
+              What is SavasCorp?
+            </button>
+          </h2>
+          <div id="a1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+            <div class="accordion-body">
+              SavasCorp is an innovative project focusing on space and artificial intelligence technologies.
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="q2">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#a2">
+              What is ToFL?
+            </button>
+          </h2>
+          <div id="a2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+            <div class="accordion-body">
+              ToFL develops energy, AI, and next-gen transportation solutions for a sustainable future.
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="q3">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#a3">
+              How can I follow updates?
+            </button>
+          </h2>
+          <div id="a3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+            <div class="accordion-body">
+              You can follow project updates on this platform and through future announcements.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Contact Section -->
+  <section class="py-5 bg-dark" id="contact">
+    <div class="container text-center" data-aos="fade-up">
+      <h2 class="fw-bold mb-4">Contact</h2>
+      <p>Subscribe for future updates.</p>
+      <!-- Contact Form via Formspree -->
+      <form action="https://formspree.io/f/mldwdywy" method="POST" class="d-flex justify-content-center align-items-center">
+        <input type="email" name="email" class="form-control w-50 me-2" placeholder="Enter your email" required>
+        <button type="submit" class="btn btn-info">Subscribe</button>
+      </form>
+      <p class="mt-2 text-light">You will receive a thank-you message and vision update via email after subscribing.</p>
+      <a href="https://twitter.com/YOUR_HANDLE" target="_blank" class="ms-3 text-light" aria-label="Twitter"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-black text-center py-4 mt-5">
+    <p class="mb-0">&copy; 2025 SavasCorp × ToFL | All Rights Reserved</p>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- AOS JS -->
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+
+  <script>
+    try {
+      // Sağ tık engelleme
+      document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+        console.log('Right click is disabled on this site.');
+      });
+
+      const loader = document.getElementById('loader');
+      const typewriterEl = document.getElementById("typewriter");
+      const text = "Making life multiplanetary.";
+      let i = 0;
+
+      function typeWriter() {
+        try {
+          if (i < text.length) {
+            typewriterEl.innerHTML += text.charAt(i);
+            i++;
+            let typeInterval = 100;
+            if(window.innerWidth < 768) { typeInterval = 80; } // faster on mobile
+            setTimeout(typeWriter, typeInterval);
+          }
+        } catch (error) {
+          console.error('Typewriter error:', error);
+        }
+      }
+
+      window.addEventListener("load", () => {
+        try {
+          // Start typewriter after loader is hidden
+          setTimeout(() => {
+            loader.classList.add('hidden');
+            typeWriter();
+          }, 2000); // 2 seconds delay for loader
+        } catch (error) {
+          console.error('Loader hide error:', error);
+        }
+      });
+
+      const Mcap = "Coming soon M$";
+      document.addEventListener('DOMContentLoaded', () => {
+        try {
+          const result = document.getElementById('result');
+
+          // Company toggle + confirm
+          const button = document.getElementById('confirm-btn');
+          button.addEventListener('click', () => {
+            try {
+              const checked = document.querySelector('input[name="company"]:checked');
+              if (!checked) {
+                alert("Please select 'SavasCorp' or 'ToFL'!");
+                return;
+              }
+              const name = checked.value;
+              result.textContent = `Company Name: ${name} | Market Cap: ${Mcap}`;
+              switch (name) {
+                case "SavasCorp":
+                  result.textContent += " → Economy And Space.";
+                  break;
+                case "ToFL":
+                  result.textContent += " → Energy And Transportation.";
+                  break;
+              }
+            } catch (error) {
+              console.error('Confirm button click error:', error);
+            }
+          });
+
+        } catch (error) {
+          console.error('DOMContentLoaded error:', error);
+        }
+      });
+
+      // Parallax for loader stars (subtle) based on scroll
+      (function(){
+        const stars = document.querySelector('.stars');
+        if (!stars) return;
+        window.addEventListener('scroll', () => {
+          try {
+            const translate = Math.round(window.scrollY * 0.12);
+            stars.style.transform = `translateY(${translate}px)`;
+          } catch (e) { console.error('stars parallax error', e); }
+        });
+      })();
+
+      // Counter Animation
+      const counters = document.querySelectorAll('.counter');
+      const speed = 200;
+      counters.forEach(counter => {
+        try {
+          const updateCount = () => {
+            try {
+              const targetRaw = counter.getAttribute('data-target');
+              const target = Number(targetRaw);
+              if (isNaN(target) || target <= 0) {
+                counter.innerText = targetRaw;
+                return;
+              }
+              const count = +counter.innerText;
+              const inc = target / speed;
+              if (count < target) {
+                counter.innerText = Math.ceil(count + inc);
+                setTimeout(updateCount, 30);
+              } else {
+                counter.innerText = target;
+                counter.classList.add('glow');
+              }
+            } catch (error) {
+              console.error('Counter update error:', error);
+            }
+          };
+          updateCount();
+        } catch (error) {
+          console.error('Counter setup error:', error);
+        }
+      });
+
+      // Scroll Progress Bar
+      window.addEventListener('scroll', () => {
+        try {
+          const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+          const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+          const scrolled = (winScroll / height) * 100;
+          document.getElementById("progressBar").style.width = scrolled + "%";
+        } catch (error) {
+          console.error('Scroll progress bar error:', error);
+        }
+      });
+
+      AOS.init({
+        duration: 1200,
+        once: true
+      });
+
+      // Tooltip initialization
+      const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+      tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+      });
+
+      // Faster instant hero parallax on mouse move
+      document.addEventListener('mousemove', e => {
+        const hero = document.querySelector('.hero .hero-content');
+        if (!hero) return;
+        const centerX = window.innerWidth / 2;
+        const centerY = window.innerHeight / 2;
+        const deltaX = (e.clientX - centerX) / 15; // faster response
+        const deltaY = (e.clientY - centerY) / 15;
+        hero.style.transform = `rotateY(${deltaX}deg) rotateX(${-deltaY}deg) translateZ(15px)`;
+      });
+
+      /* Scroll-to-top button */
+      const scrollButton = document.getElementById('scrollTopBtn');
+
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 400) {
+          scrollButton.style.display = 'flex';
+        } else {
+          scrollButton.style.display = 'none';
+        }
+      });
+
+      scrollButton.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      /* Company toggle hover preview (background pulse) */
+      const labels = document.querySelectorAll('#company-toggle label');
+      labels.forEach(label => {
+        label.addEventListener('mouseenter', () => {
+          label.style.boxShadow = '0 0 25px #00d4ff99';
+        });
+        label.addEventListener('mouseleave', () => {
+          label.style.boxShadow = '';
+        });
+      });
+
+    } catch (error) {
+      console.error('General script error:', error);
+    }
+
+    // Subscribe button animation & Particle animation in one try/catch block
+    try {
+      // Particle Animation for Hero background
+      (function() {
+        const canvas = document.getElementById('particle-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        // Mouse tracking for particle interaction (active immediately)
+        let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        window.addEventListener('mousemove', function(e){
+          mouse.x = e.clientX;
+          mouse.y = e.clientY;
+        });
+        window.addEventListener('touchmove', function(e){
+          if (e.touches.length > 0) {
+            mouse.x = e.touches[0].clientX;
+            mouse.y = e.touches[0].clientY;
+          }
+        });
+
+        function resizeCanvas() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          initParticles();
+        }
+
+        function initParticles() {
+          particles = [];
+          let num = Math.floor(window.innerWidth / 6);
+          if (window.innerWidth < 768) num = Math.floor(num / 2);
+          for (let i = 0; i < num; i++) {
+            particles.push({
+              x: Math.random() * canvas.width,
+              y: Math.random() * canvas.height,
+              size: Math.random() * 2 + 1,
+              speedY: Math.random() * 0.6 + 0.2
+            });
+          }
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          particles.forEach(p => {
+            // Mouse interaction
+            const dx = p.x - mouse.x;
+            const dy = p.y - mouse.y;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            const maxDist = 100;
+            if (mouse.x !== null && dist < maxDist) {
+              const angle = Math.atan2(dy, dx);
+              const force = (maxDist - dist) / maxDist * 2; // adjust intensity
+              p.x += Math.cos(angle) * force;
+              p.y += Math.sin(angle) * force;
+            }
+
+            // Move particles
+            p.y -= p.speedY;
+            if (p.y < 0) {
+              p.y = canvas.height;
+              p.x = Math.random() * canvas.width;
+            }
+
+            // Draw particle
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = "#00d4ff";
+            ctx.fill();
+          });
+          requestAnimationFrame(draw);
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+        draw();
+      })();
+    } catch (error) {
+      console.error('Subscribe or Particle animation error:', error);
+    }
+
+    // --- Quick Interactive Elements Test ---
+    try {
+      console.group("SavasCorp x ToFL Site Test");
+      
+      // Loader
+      const loaderEl = document.getElementById('loader');
+      console.log("Loader exists:", !!loaderEl);
+
+      // Hero content
+      const heroEl = document.querySelector('.hero .hero-content');
+      console.log("Hero content exists:", !!heroEl);
+
+      // Typewriter
+      const typewriterEl = document.getElementById('typewriter');
+      console.log("Typewriter element exists:", !!typewriterEl);
+
+      // Company toggle
+      const scBtn = document.getElementById('scBtn');
+      const toflBtn = document.getElementById('toflBtn');
+      console.log("SavasCorp toggle exists:", !!scBtn);
+      console.log("ToFL toggle exists:", !!toflBtn);
+
+      // Confirm button
+      const confirmBtn = document.getElementById('confirm-btn');
+      console.log("Confirm button exists:", !!confirmBtn);
+
+      // Scroll-to-top
+      const scrollBtn = document.getElementById('scrollTopBtn');
+      console.log("Scroll-to-top button exists:", !!scrollBtn);
+
+      // Particle canvas
+      const canvasTest = document.getElementById('particle-canvas');
+      console.log("Particle canvas exists:", !!canvasTest);
+
+      // Subscribe button
+      const subscribeBtnTest = document.querySelector('#contact button');
+      console.log("Subscribe button exists:", !!subscribeBtnTest);
+
+      // Stats counters
+      const counters = document.querySelectorAll('.counter');
+      console.log("Number of counters found:", counters.length);
+
+      // Master Plan tooltips
+      const timelineItems = document.querySelectorAll('.timeline [data-bs-toggle="tooltip"]');
+      console.log("Timeline tooltips found:", timelineItems.length);
+
+      // FAQ accordion
+      const faqItems = document.querySelectorAll('#faq .accordion-item');
+      console.log("FAQ items found:", faqItems.length);
+
+      console.groupEnd();
+    } catch (err) {
+      console.error("Interactive elements test error:", err);
+    }
+  </script>
+</body>
+</html>
